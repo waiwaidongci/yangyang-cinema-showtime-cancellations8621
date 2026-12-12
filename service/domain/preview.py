@@ -21,6 +21,7 @@ def configure(db):
             impacts INTEGER NOT NULL,
             losses INTEGER NOT NULL,
             permitted INTEGER NOT NULL CHECK(permitted IN (0,1)),
+            charter_preserved INTEGER CHECK(charter_preserved IN (0,1)),
             committed INTEGER REFERENCES releases(generation),
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         )
@@ -68,9 +69,12 @@ def probes_for(body):
 def simulate(db, draft, base, probes):
     db.execute('SAVEPOINT proposed_release')
     try:
-        candidate = releases.publish(db, {'draft': draft, 'expected_generation': base})
+        candidate = releases.publish(db, {'draft': draft, 'expected_generation': base,
+                                          'trial': True})
         previews = [decisions.evaluate(db, {'query': query}) for query in probes]
-        return candidate['manifest'], previews
+        from . import charter
+        preserved = charter.schedule_preserved(db)
+        return candidate['manifest'], previews, preserved
     finally:
         db.execute('ROLLBACK TO proposed_release')
         db.execute('RELEASE proposed_release')
@@ -86,6 +90,8 @@ def inspect(db, body):
     return {'review': review, 'draft': row['draft'], 'generation': row['base'], 'epoch': row['epoch'],
             'probes': row['probes'], 'impacts': row['impacts'], 'losses': row['losses'],
             'permitted': bool(row['permitted']), 'committed': row['committed'],
+            'charter_preserved': (None if row['charter_preserved'] is None
+                                  else bool(row['charter_preserved'])),
             'transitions': {item['transition']: item['total'] for item in counts}}
 
 
@@ -101,19 +107,29 @@ def assess(db, body):
     if budget > len(probes):
         raise ValueError('Impact budget cannot exceed the number of probes')
     live = [decisions.evaluate(db, {'query': query}) for query in probes]
-    manifest, candidate = simulate(db, draft, base, probes)
+    manifest, candidate, preserved = simulate(db, draft, base, probes)
     effects = [transition(old, new) for old, new in zip(live, candidate, strict=True)]
     summary = Counter(effects)
     changes = len(probes) - summary['stable']
-    allowed = changes <= budget and summary['lost'] == 0
+    kept = preserved is None or preserved['preserved']
+    allowed = changes <= budget and summary['lost'] == 0 and kept
     db.execute('INSERT INTO launch_reviews(review_id,draft,base,epoch,policy_hash,manifest,probes,'
-               'impacts,losses,permitted) VALUES (?,?,?,?,?,?,?,?,?,?)',
+               'impacts,losses,permitted,charter_preserved) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
                (review, draft, base, epoch, decisions.POLICY_HASH, manifest, len(probes), changes,
-                summary['lost'], allowed))
+                summary['lost'], allowed, None if preserved is None else int(kept)))
     db.executemany('INSERT INTO launch_checks VALUES (?,?,?,?,?,?)',
                    ((review, index, old.terms_hash, old.result_hash, new.result_hash, effect)
                     for index, (old, new, effect) in enumerate(zip(live, candidate, effects, strict=True))))
-    return inspect(db, {'review': review})
+    return inspect(db, {'review': review}) | {'charter': preserved}
+
+
+def _require_charter(db):
+    """A publication or rollback may not break a signed charter."""
+    from . import charter
+    standing = charter.schedule_preserved(db)
+    if standing is not None and not standing['preserved']:
+        raise ServiceError(409, 'charter_suspended',
+                           'The schedule change would not leave the charter deliverable')
 
 
 def activate(db, body):
@@ -131,6 +147,9 @@ def activate(db, body):
         raise ServiceError(409, 'review_mismatch', 'Select an unused review for the specified draft')
     if not record['permitted']:
         raise ServiceError(409, 'impact_budget', 'The release failed its decision comparison')
+    if record['charter_preserved'] == 0:
+        raise ServiceError(409, 'charter_suspended',
+                           'The draft would not leave the charter deliverable')
     state = (base, gates.epoch(db), decisions.POLICY_HASH)
     if state != (record['base'], record['epoch'], record['policy_hash']):
         raise ServiceError(409, 'review_stale', 'Release, exclusion or business rules changed')

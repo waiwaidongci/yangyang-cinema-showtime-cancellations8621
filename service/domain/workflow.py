@@ -1,13 +1,13 @@
 """Transaction entry points for the online business service."""
 from ..codec import payload_hash
 from ..errors import ServiceError
-from . import decisions, gates, intake, observations, preview, releases
+from . import charter, decisions, gates, intake, observations, preview, releases
 
 PRIMARY = "find-screening"
 
 
 def configure(db):
-    for module in (releases, intake, gates, decisions, observations, preview):
+    for module in (releases, intake, gates, decisions, observations, preview, charter):
         module.configure(db)
     db.execute("""
         CREATE TABLE IF NOT EXISTS seed_history (
@@ -94,4 +94,11 @@ ACTIONS = {
     "trace-lookups": observations.trace,
     "status": status,
     "seed": seed,
+    "charter-trial": charter.trial,
+    "charter-sign": charter.sign,
+    "charter-read": charter.read,
+    "charter-recognise": charter.recognise,
+    "charter-options": charter.options,
+    "charter-plan": charter.plan,
+    "charter-dispatch": charter.dispatch,
 }

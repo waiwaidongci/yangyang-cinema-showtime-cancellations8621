@@ -33,6 +33,17 @@ POST 使用 `application/json` 和固定 `Content-Length`，最大 256 KiB。成
 | `coverage` | `window`、可选 `generation`、`before_sequence` |
 | `compare-coverage` | `baseline`、`candidate` 和 `window`，同查询、同排除代际配对 |
 | `trace-lookups` | 原始 `query` 与可选 `limit` |
+| `charter-trial` | `query`、`sessions`、`east`、`west`，可选 `known`；给 `allocation` 试指定包座，或给 `budget` 让服务枚举分法。可选 `floors` |
+| `charter-sign` | 同试包，另需 `budget` 与 `floors`（`reception` 分数、`big_bus_nights`）；签下并返回承诺 |
+| `charter-recognise` | 迟到认单：`charter` + `east`、`west`，或未签前的 `east_slips`、`west_slips` 加 `east`、`west` |
+| `charter-options` | `charter`，返回仍可兑现承诺的分法、变动后可用包法与是否守住 |
+| `charter-plan` | `charter`，可选 `allocation`；在报号前定下发车分法 |
+| `charter-dispatch` | `charter` + 当晚 `east`、`west` 单号；发车并结单，返回各队去向 |
+| `charter-read` | `charter`，回读签单分法、两项承诺与发车记录 |
+
+## 夜场包车
+
+`charter-trial` 与 `charter-sign` 共用同一批输入：两站各 4 至 12 张 `east`/`west` 路单（每单含 `slip` 与两张 `teams`，每队给出 `travel`），最多圈 4 场 `sessions`（`venue`、`show`），以及共同的 `query`。指定 `allocation` 时按 `venue/show` 计包座队数试算；给 `budget` 时枚举每晚共包该队数的所有分法。发车前全联盟只允许一张未结包车单，`charter-sign` 仅在能有分法同时满足 `floors` 时成立，并以 CPU 稳定的顺序挑出不被压过的分法。包坐、保底和发车语义见 [领域说明](../DOMAIN.md)。
 
 ## 试查与发布
 
@@ -40,6 +51,7 @@ POST 使用 `application/json` 和固定 `Content-Length`，最大 256 KiB。成
 草稿使用 SQLite 保存点试发布，随即回退。试查只记录输入与结果的摘要以及变化类型，不进入线上覆盖率统计。
 只要有一条查询从命中变为无结果就拒绝发布。其余变动数不得超过 `max_impacts`，缺省为零。
 草稿内容、业务算法、排除序号或线上版本变化后需要重新试查。令牌绑定草稿并只能用于一次成功提交。
+发布或回滚若会让未结包车单失去全部分法，则连同试发布结论一起被拒绝。
 
 [HTTP 请求样例](../examples/actions.http)包含完整顺序。
 

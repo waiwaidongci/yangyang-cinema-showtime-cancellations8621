@@ -91,3 +91,34 @@ class ApiContracts(unittest.TestCase):
                                 {"Content-Type": "application/json"})
         self.assertEqual(response[0], 404)
         self.assertEqual(response[1]["error"]["code"], "not_found")
+
+
+class CharterHttp(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        directory = TemporaryDirectory()
+        cls.addClassCleanup(directory.cleanup)
+        from service.domain.workflow import ACTIONS, REPLAY_ACTIONS, configure
+        app = Application(Path(directory.name) / "charter.sqlite", configure, ACTIONS, REPLAY_ACTIONS)
+        cls.api = ApiServer(("127.0.0.1", 0), app)
+        cls.addClassCleanup(cls.api.server_close)
+        worker = Thread(target=cls.api.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True)
+        worker.start()
+        cls.addClassCleanup(worker.join, 2)
+        cls.addClassCleanup(cls.api.shutdown)
+
+    def call(self, action, body):
+        conn = HTTPConnection(*self.api.server_address, timeout=3)
+        self.addCleanup(conn.close)
+        conn.request("POST", f"/v1/actions/{action}", json.dumps(body),
+                     {"Content-Type": "application/json"})
+        response = conn.getresponse()
+        return response.status, json.loads(response.read())
+
+    def test_charter_actions_are_registered(self):
+        conn = HTTPConnection(*self.api.server_address, timeout=3)
+        self.addCleanup(conn.close)
+        conn.request("GET", "/v1/actions")
+        actions = json.loads(conn.getresponse().read())["actions"]
+        self.assertIn("charter-trial", actions)
+        self.assertIn("charter-dispatch", actions)

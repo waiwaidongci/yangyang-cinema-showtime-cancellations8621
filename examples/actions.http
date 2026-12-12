@@ -330,3 +330,86 @@ Content-Type: application/json
 {
   "review": "impact-review"
 }
+
+###
+
+POST {{base}}/v1/actions/charter-trial
+Content-Type: application/json
+
+{
+  "query": {
+    "title": "river",
+    "as_of": "2026-11-07T23:30+08:00",
+    "leave_by": "2026-11-08T02:00+08:00",
+    "formats": ["2D"],
+    "party": 3,
+    "buffer": 5
+  },
+  "sessions": [
+    {"venue": "orb", "show": "night-7"},
+    {"venue": "bay", "show": "late-8"}
+  ],
+  "budget": 3,
+  "east": [
+    {"slip": "1", "teams": [
+      {"travel": {"orb": 15, "bay": 40}}, {"travel": {"orb": 15, "bay": 40}}]},
+    {"slip": "2", "teams": [
+      {"travel": {"orb": 15, "bay": 40}}, {"travel": {"orb": 15, "bay": 40}}]},
+    {"slip": "3", "teams": [
+      {"travel": {"orb": 15, "bay": 40}}, {"travel": {"orb": 15, "bay": 40}}]},
+    {"slip": "4", "teams": [
+      {"travel": {"orb": 15, "bay": 40}}, {"travel": {"orb": 25, "bay": 20}}]}
+  ],
+  "west": [
+    {"slip": "1", "teams": [
+      {"travel": {"orb": 15, "bay": 40}}, {"travel": {"orb": 15, "bay": 40}}]},
+    {"slip": "2", "teams": [
+      {"travel": {"orb": 15, "bay": 40}}, {"travel": {"orb": 15, "bay": 40}}]},
+    {"slip": "3", "teams": [
+      {"travel": {"orb": 25, "bay": 20}}, {"travel": {"orb": 25, "bay": 20}}]},
+    {"slip": "4", "teams": [
+      {"travel": {"orb": 25, "bay": 20}}, {"travel": {"orb": 25, "bay": 20}}]}
+  ]
+}
+
+###
+
+POST {{base}}/v1/actions/charter-sign
+Content-Type: application/json
+
+{
+  "query": {
+    "title": "river",
+    "as_of": "2026-11-07T23:30+08:00",
+    "leave_by": "2026-11-08T02:00+08:00",
+    "formats": ["2D"],
+    "party": 3,
+    "buffer": 5
+  },
+  "sessions": [
+    {"venue": "orb", "show": "night-7"},
+    {"venue": "bay", "show": "late-8"}
+  ],
+  "budget": 3,
+  "floors": {"reception": "1/2", "big_bus_nights": 1},
+  "east": [
+    {"slip": "1", "teams": [
+      {"travel": {"orb": 15, "bay": 40}}, {"travel": {"orb": 15, "bay": 40}}]},
+    {"slip": "2", "teams": [
+      {"travel": {"orb": 15, "bay": 40}}, {"travel": {"orb": 15, "bay": 40}}]},
+    {"slip": "3", "teams": [
+      {"travel": {"orb": 15, "bay": 40}}, {"travel": {"orb": 15, "bay": 40}}]},
+    {"slip": "4", "teams": [
+      {"travel": {"orb": 15, "bay": 40}}, {"travel": {"orb": 25, "bay": 20}}]}
+  ],
+  "west": [
+    {"slip": "1", "teams": [
+      {"travel": {"orb": 15, "bay": 40}}, {"travel": {"orb": 15, "bay": 40}}]},
+    {"slip": "2", "teams": [
+      {"travel": {"orb": 15, "bay": 40}}, {"travel": {"orb": 15, "bay": 40}}]},
+    {"slip": "3", "teams": [
+      {"travel": {"orb": 25, "bay": 20}}, {"travel": {"orb": 25, "bay": 20}}]},
+    {"slip": "4", "teams": [
+      {"travel": {"orb": 25, "bay": 20}}, {"travel": {"orb": 25, "bay": 20}}]}
+  ]
+}

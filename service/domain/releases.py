@@ -106,6 +106,19 @@ def write(db, previous, source, kind, draft, items):
     return metadata(db, generation)
 
 
+def guard_charter(db, rows):
+    """Refuse a schedule change that would make an open charter undeliverable.
+
+    ``rows`` is the content the change would leave active.  The guard belongs to
+    the operator-facing publish and rollback actions, not to a savepoint trial.
+    """
+    from . import charter
+    standing = charter.schedule_preserved(db, rows)
+    if standing is not None and not standing['preserved']:
+        raise ServiceError(409, 'charter_suspended',
+                           'The schedule change would not leave the charter deliverable')
+
+
 def publish(db, body):
     name = intake.identifier(body.get("draft"), "draft")
     previous = require_head(db, body)
@@ -120,6 +133,8 @@ def publish(db, body):
     result = merge(rows_for(db, previous), pending, previous + 1)
     if manifest(result) == metadata(db, previous)["manifest"]:
         raise ServiceError(409, "no_effect", "The draft does not change active content")
+    if body.get("trial") is not True:
+        guard_charter(db, result)
     release = write(db, previous, previous, "publish", name, result)
     db.execute("UPDATE drafts SET published_generation=? WHERE name=?", (release["generation"], name))
     return release
@@ -133,7 +148,10 @@ def rollback(db, body):
     history = metadata(db, target)
     if history["manifest"] == metadata(db, previous)["manifest"]:
         raise ServiceError(409, "no_effect", "The target already matches active content")
-    return write(db, previous, target, "rollback", None, rows_for(db, target))
+    target_rows = rows_for(db, target)
+    if body.get("trial") is not True:
+        guard_charter(db, target_rows)
+    return write(db, previous, target, "rollback", None, target_rows)
 
 
 def history(db, body):

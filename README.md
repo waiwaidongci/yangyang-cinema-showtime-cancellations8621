@@ -43,6 +43,7 @@ service/                    Python 服务包与运行入口
   application.py            SQLite 事务编排、回执去重与动作审计
   storage.py                SQLite WAL、建表事务与连接管理
   policy.py                 影院跨午夜场次增量检索的领域校验和决策算法
+  charter.py                夜场包车配法枚举、最差/平均接待率与够车晚数
   domain/                   持久化业务模块
     intake.py               记录入库、草稿及拒绝隔离
     releases.py             内容发布、撤销和单调回滚
@@ -50,6 +51,7 @@ service/                    Python 服务包与运行入口
     decisions.py            查询决定与代际约束回执
     observations.py         可用性统计、查询跟踪和跨代际核对
     preview.py              草稿试发布、查询影响对照与发布准入
+    charter.py              包车试算、正签、认单、换包、发车与结单
     workflow.py             业务动作编排与接口注册
   maintenance.py            运维子命令与在线快照
   scenario.py               演示动作编排和结果核对
@@ -115,3 +117,7 @@ Makefile                    本地运行、演示与测试快捷命令
 
 同一业务输入可以通过 `--input` 读入，或 POST 到 `/v1/actions/find-screening`。[HTTP 示例](examples/actions.http)
 按完整操作顺序给出请求。需要验证环境中已返回的回执时，调用 `review-receipt` 并传入回执编号及原始查询。
+
+## 夜场包车改签
+
+服务台把两站路单、共同观影条件和最多四场可包场次交给 `charter-trial`，试指定 `allocation` 或按 `budget` 枚举分法，读回最低与最高接待率、最低与最高够发大车晚数及等可能配法下的平均接待率。`charter-sign` 在存在同时满足两项保底的分法时签单并写明分法与理由。`charter-options` 在认单、排片变动或临时排除后报出仍可兑现承诺的包法；`charter-plan` 在当晚报号前定下发车分法；`charter-dispatch` 凭单号发车并返回各队去向，`charter-read` 回读签单与发车记录。语义与退化条件见 [领域说明](DOMAIN.md)。

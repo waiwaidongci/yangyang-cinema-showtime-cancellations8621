@@ -1,0 +1,332 @@
+@base = http://127.0.0.1:20503
+
+###
+
+GET {{base}}/health
+
+###
+
+POST {{base}}/v1/actions/stage-rows
+Content-Type: application/json
+
+{
+  "draft": "initial-source",
+  "base_generation": 0,
+  "rows": [
+    {
+      "id": "orb-7a",
+      "venue": "orb",
+      "hall": "A",
+      "show": "night-7",
+      "revision": 1,
+      "issued": "2026-11-07T16:00+08:00",
+      "state": "scheduled",
+      "title": "river",
+      "format": "2D",
+      "starts": "2026-11-07T23:55+08:00",
+      "runtime": 84,
+      "seats": 5
+    },
+    {
+      "id": "orb-6a",
+      "venue": "orb",
+      "hall": "B",
+      "show": "night-6",
+      "revision": 1,
+      "issued": "2026-11-07T16:00+08:00",
+      "state": "scheduled",
+      "title": "river",
+      "format": "2D",
+      "starts": "2026-11-07T23:50+08:00",
+      "runtime": 84,
+      "seats": 3
+    },
+    {
+      "id": "orb-6b",
+      "venue": "orb",
+      "show": "night-6",
+      "revision": 2,
+      "issued": "2026-11-07T23:05+08:00",
+      "state": "cancelled"
+    },
+    {
+      "id": "bay-8a",
+      "venue": "bay",
+      "hall": "A",
+      "show": "late-8",
+      "revision": 1,
+      "issued": "2026-11-07T18:30+08:00",
+      "state": "scheduled",
+      "title": "river",
+      "format": "2D",
+      "starts": "2026-11-08T00:10+08:00",
+      "runtime": 84,
+      "seats": 21
+    },
+    {
+      "id": "bad-zone",
+      "venue": "bay",
+      "show": "late-8",
+      "revision": 2,
+      "issued": "2026-11-07T20:30",
+      "state": "cancelled"
+    }
+  ]
+}
+
+###
+
+POST {{base}}/v1/actions/inspect-draft
+Content-Type: application/json
+
+{
+  "draft": "initial-source"
+}
+
+###
+
+POST {{base}}/v1/actions/publish
+Content-Type: application/json
+
+{
+  "draft": "initial-source",
+  "expected_generation": 0
+}
+
+###
+
+POST {{base}}/v1/actions/find-screening
+Content-Type: application/json
+
+{
+  "query": {
+    "title": "river",
+    "as_of": "2026-11-07T23:30+08:00",
+    "leave_by": "2026-11-08T02:00+08:00",
+    "travel": {
+      "orb": 15,
+      "bay": 20
+    },
+    "party": 3,
+    "formats": [
+      "2D"
+    ]
+  },
+  "save_receipt": true
+}
+
+###
+
+POST {{base}}/v1/actions/exclude
+Content-Type: application/json
+
+{
+  "id": "orb-7a",
+  "expected_epoch": 0,
+  "reason": "源记录核对期间暂停使用"
+}
+
+###
+
+POST {{base}}/v1/actions/find-screening
+Content-Type: application/json
+
+{
+  "query": {
+    "title": "river",
+    "as_of": "2026-11-07T23:30+08:00",
+    "leave_by": "2026-11-08T02:00+08:00",
+    "travel": {
+      "orb": 15,
+      "bay": 20
+    },
+    "party": 3,
+    "formats": [
+      "2D"
+    ]
+  }
+}
+
+###
+
+POST {{base}}/v1/actions/find-screening
+Content-Type: application/json
+
+{
+  "query": {
+    "title": "river",
+    "as_of": "2026-11-07T23:30+08:00",
+    "leave_by": "2026-11-08T02:00+08:00",
+    "travel": {
+      "orb": 15,
+      "bay": 20
+    },
+    "party": 3,
+    "formats": [
+      "2D"
+    ]
+  },
+  "expected_epoch": 0
+}
+
+###
+
+POST {{base}}/v1/actions/stage-rows
+Content-Type: application/json
+
+{
+  "draft": "withdraw-item",
+  "base_generation": 1,
+  "rows": [
+    {
+      "id": "orb-7a",
+      "op": "withdraw"
+    }
+  ]
+}
+
+###
+
+POST {{base}}/v1/actions/publish
+Content-Type: application/json
+
+{
+  "draft": "withdraw-item",
+  "expected_generation": 1
+}
+
+###
+
+POST {{base}}/v1/actions/rollback
+Content-Type: application/json
+
+{
+  "expected_generation": 2,
+  "target_generation": 1
+}
+
+###
+
+POST {{base}}/v1/actions/find-screening
+Content-Type: application/json
+
+{
+  "query": {
+    "title": "river",
+    "as_of": "2026-11-07T23:30+08:00",
+    "leave_by": "2026-11-08T02:00+08:00",
+    "travel": {
+      "orb": 15,
+      "bay": 20
+    },
+    "party": 3,
+    "formats": [
+      "2D"
+    ]
+  }
+}
+
+###
+
+POST {{base}}/v1/actions/restore
+Content-Type: application/json
+
+{
+  "id": "orb-7a",
+  "expected_epoch": 1,
+  "reason": "数据所有方复核确认可用"
+}
+
+###
+
+POST {{base}}/v1/actions/find-screening
+Content-Type: application/json
+
+{
+  "query": {
+    "title": "river",
+    "as_of": "2026-11-07T23:30+08:00",
+    "leave_by": "2026-11-08T02:00+08:00",
+    "travel": {
+      "orb": 15,
+      "bay": 20
+    },
+    "party": 3,
+    "formats": [
+      "2D"
+    ]
+  }
+}
+
+###
+
+POST {{base}}/v1/actions/coverage
+Content-Type: application/json
+
+{
+  "generation": 3,
+  "window": 20
+}
+
+###
+
+POST {{base}}/v1/actions/stage-rows
+Content-Type: application/json
+
+{
+  "draft": "pending-amendment",
+  "base_generation": 3,
+  "rows": [
+    {
+      "id": "orb-7a",
+      "op": "withdraw"
+    }
+  ]
+}
+
+###
+
+POST {{base}}/v1/actions/trial-release
+Content-Type: application/json
+
+{
+  "draft": "pending-amendment",
+  "expected_generation": 3,
+  "review": "impact-review",
+  "expected_epoch": 2,
+  "queries": [
+    {
+      "title": "river",
+      "as_of": "2026-11-07T23:30+08:00",
+      "leave_by": "2026-11-08T02:00+08:00",
+      "travel": {
+        "orb": 15,
+        "bay": 20
+      },
+      "party": 3,
+      "formats": [
+        "2D"
+      ]
+    }
+  ]
+}
+
+###
+
+POST {{base}}/v1/actions/publish
+Content-Type: application/json
+
+{
+  "draft": "pending-amendment",
+  "expected_generation": 3,
+  "review": "impact-review"
+}
+
+###
+
+POST {{base}}/v1/actions/review-impact
+Content-Type: application/json
+
+{
+  "review": "impact-review"
+}

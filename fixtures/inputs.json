@@ -1,0 +1,14 @@
+{
+  "rows":[
+    {"id":"orb-7a", "venue":"orb", "hall":"A", "show":"night-7", "revision":1, "issued":"2026-11-07T16:00+08:00", "state":"scheduled", "title":"river", "format":"2D", "starts":"2026-11-07T23:55+08:00", "runtime":84,"seats":5},
+    {"id":"orb-6a", "venue":"orb", "hall":"B", "show":"night-6", "revision":1, "issued":"2026-11-07T16:00+08:00", "state":"scheduled", "title":"river", "format":"2D", "starts":"2026-11-07T23:50+08:00", "runtime":84,"seats":3},
+    {"id":"orb-6b", "venue":"orb", "show":"night-6", "revision":2, "issued":"2026-11-07T23:05+08:00", "state":"cancelled"},
+    {"id":"bay-8a", "venue":"bay", "hall":"A", "show":"late-8", "revision":1, "issued":"2026-11-07T18:30+08:00", "state":"scheduled", "title":"river", "format":"2D", "starts":"2026-11-08T00:10+08:00", "runtime":84,"seats":21},
+    {"id":"bad-zone", "venue":"bay", "show":"late-8", "revision":2, "issued":"2026-11-07T20:30", "state":"cancelled"}
+  ],
+  "query":{"title":"river", "as_of":"2026-11-07T23:30+08:00", "leave_by":"2026-11-08T02:00+08:00", "travel":{"orb":15,"bay":20}, "party":3,"formats":["2D"]},
+  "blocked":"orb-7a",
+  "normal":{"next_show":"night-7", "used":["orb-7a","bay-8a"]},
+  "degraded":{"next_show":"late-8", "used":["bay-8a"]},
+  "recovered":{"next_show":"night-7", "used":["orb-7a","bay-8a"]}
+}
